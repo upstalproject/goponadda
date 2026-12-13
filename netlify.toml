@@ -1,0 +1,34 @@
+# GoponAdda on Netlify free plan (no card, no phone verification).
+# Static files in public/ are published to the CDN and win over the
+# rewrite below; everything else (/api/*, /webhook, /health, cron
+# endpoints) goes to the api function. Environment variables/secrets are
+# set in the Netlify UI (Site configuration > Environment variables,
+# scope: Functions) - values in this file do not reach functions.
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo 'No build step: zero dependencies'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  # The api function serves static files itself when a route is not
+  # shadowed by the CDN copy, so bundle public/ into the function.
+  # Paths are relative to the project root; at runtime the files sit
+  # under the function working directory (public/...).
+  included_files = ["public/**"]
+
+# Daily automation at 14:00 UTC = 20:00 Asia/Dhaka (evening group post
+# slot). Scheduled functions only run on published deploys and cannot be
+# invoked through a public URL. Hourly jobs use a free external cron
+# (cron-job.org) hitting /api/cron/hourly with the secret header.
+[functions."daily"]
+  schedule = "0 14 * * *"
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200

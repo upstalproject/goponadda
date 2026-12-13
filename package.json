@@ -1,0 +1,1 @@
+{"description":"GoponAdda (গোপন আড্ডা) Telegram Mini App anonymous text chat for Bangladeshi and probashi users","engines":{"node":">=22.5"},"main":"server.js","name":"goponadda","scripts":{"start":"node server.js","test":"node test.js"},"version":"0.1.0"}
