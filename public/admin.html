@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>গোপন আড্ডা অ্যাডমিন</title>
+<style>
+:root{--bg:#160a2e;--card:rgba(255,255,255,.09);--border:rgba(255,255,255,.22);--text:#fff7ff;--muted:rgba(255,240,255,.72);--magenta:#e93fd8;--pink:#ff5e9c;--gold:#ffc857;--danger:#ff5470;--ok:#2ee6a8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:var(--text);min-height:100vh;
+background:radial-gradient(700px 500px at 85% -5%,rgba(233,63,216,.5),transparent 60%),radial-gradient(650px 550px at -10% 30%,rgba(124,58,237,.6),transparent 60%),linear-gradient(160deg,#160a2e,#2b1055 50%,#4c1d95 80%,#86198f);background-attachment:fixed}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 50px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+header img{width:54px;height:54px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.35)}
+header h1{margin:0;font-size:26px}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.spacer{flex:1}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{padding:11px 18px;border-radius:13px;font-weight:800;font-size:14.5px;color:#fff;background:linear-gradient(90deg,#7c3aed,var(--magenta),var(--pink));box-shadow:0 8px 24px rgba(233,63,216,.4)}
+.btn:active{transform:scale(.97)}
+.btn-ghost{background:var(--card);border:1px solid var(--border);box-shadow:none;color:var(--text)}
+.btn-danger{background:linear-gradient(90deg,#e11d48,#f43f5e)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(14px);padding:20px;margin-bottom:18px;box-shadow:0 16px 44px rgba(10,0,40,.4)}
+.card h2{margin:0 0 6px;font-size:19px}
+.card .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}
+.stat{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:27px;background:linear-gradient(90deg,#fff,#ffd6f5,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--muted);font-size:13px}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top;word-break:break-word}
+th{background:rgba(0,0,0,.3);color:#ffd6f5;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.16)}
+.badge.gold{background:linear-gradient(90deg,#f59e0b,#ec4899)}
+.badge.red{background:rgba(255,84,112,.35)}
+.badge.green{background:rgba(46,230,168,.3)}
+pre{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:14px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;max-height:340px;white-space:pre-wrap;word-break:break-word}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.job{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.2);margin-bottom:11px;flex-wrap:wrap}
+.job .grow{flex:1;min-width:170px}
+.job b{display:block;font-size:15.5px}
+.job small{color:var(--muted);line-height:1.55}
+.switch{position:relative;width:54px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch .track{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.25);transition:.2s;cursor:pointer}
+.switch .track::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked + .track{background:linear-gradient(90deg,#7c3aed,var(--magenta))}
+.switch input:checked + .track::after{transform:translateX(24px)}
+#login{max-width:430px;margin:9vh auto 0;text-align:center}
+#login img{width:110px;height:110px;border-radius:30px;object-fit:cover;border:3px solid rgba(255,255,255,.4);box-shadow:0 20px 50px rgba(233,63,216,.5)}
+#login h1{margin:16px 0 6px;font-size:29px}
+#login p{color:var(--muted);line-height:1.65}
+.field{width:100%;padding:15px;border-radius:15px;border:1.5px solid var(--border);background:rgba(0,0,0,.3);color:#fff;font-size:16px;outline:none;margin:14px 0}
+.field:focus{border-color:var(--magenta)}
+.hidden{display:none !important}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:99;max-width:min(92vw,520px);background:rgba(24,8,52,.95);border:1px solid rgba(255,214,245,.45);color:#fff;padding:14px 19px;border-radius:16px;font-size:14.5px;text-align:center;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.empty{color:var(--muted);text-align:center;padding:20px;font-size:14.5px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="login" class="card">
+    <img src="/assets/logo.jpg" alt="গোপন আড্ডা">
+    <h1>গোপন আড্ডা অ্যাডমিন</h1>
+    <p>অ্যাডমিন পাসওয়ার্ড দিন। পাসওয়ার্ড এই ব্রাউজার সেশনে থাকবে, ট্যাব বন্ধ করলেই মুছে যাবে।</p>
+    <input class="field" id="password-input" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড" autocomplete="current-password">
+    <button class="btn" id="login-btn" type="button" style="width:100%;padding:15px">ঢুকুন</button>
+  </section>
+
+  <main id="panel" class="hidden">
+    <header>
+      <img src="/assets/logo.jpg" alt="">
+      <div>
+        <h1>গোপন আড্ডা অ্যাডমিন</h1>
+        <p id="updated-at">লোড হচ্ছে…</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="refresh-btn" type="button">🔄 রিফ্রেশ</button>
+      <button class="btn btn-ghost" id="logout-btn" type="button">বের হোন</button>
+    </header>
+
+    <section class="card">
+      <h2>📊 সারসংক্ষেপ</h2>
+      <p class="hint">ব্যবহারকারী, চ্যাট, প্রিমিয়াম আর আয়ের হিসাব এক নজরে।</p>
+      <div class="grid" id="stats-grid"></div>
+      <details><summary>কাঁচা তথ্য (JSON)</summary><pre id="stats-json"></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>🤖 অটোমেশন</h2>
+      <p class="hint">নির্ধারিত কাজগুলো চালু বা বন্ধ করুন, অথবা এখনই একবার চালান।</p>
+      <div id="jobs-list"></div>
+      <details><summary>কাঁচা তথ্য (JSON)</summary><pre id="automation-json"></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>🛠️ বট সেটআপ</h2>
+      <p class="hint">ওয়েবহুক, মেনু বোতাম আর বটের ছবি সেট করতে এই বোতামগুলো ব্যবহার করুন।</p>
+      <div class="row">
+        <button class="btn" id="setup-bot-btn" type="button">বট সেটআপ করুন</button>
+        <button class="btn btn-ghost" id="setup-photo-btn" type="button">বটের ছবি সেট করুন</button>
+      </div>
+      <pre id="setup-result" class="hidden" style="margin-top:14px"></pre>
+    </section>
+
+    <section class="card">
+      <h2>👥 ব্যবহারকারী</h2>
+      <p class="hint">সাম্প্রতিক ব্যবহারকারীরা। সমস্যা হলে এখান থেকে ব্যান বা আনব্যান করুন।</p>
+      <div class="table-wrap" id="users-table"></div>
+      <details><summary>কাঁচা তথ্য (JSON)</summary><pre id="users-json"></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>🚩 রিপোর্ট</h2>
+      <p class="hint">ব্যবহারকারীদের পাঠানো রিপোর্ট। দেখে প্রয়োজনে ব্যান করুন।</p>
+      <div class="table-wrap" id="reports-table"></div>
+      <details><summary>কাঁচা তথ্য (JSON)</summary><pre id="reports-json"></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>⭐ পেমেন্ট</h2>
+      <p class="hint">টেলিগ্রাম স্টার পেমেন্টের তালিকা। ভুল হলে রিফান্ড করুন।</p>
+      <div class="table-wrap" id="payments-table"></div>
+      <details><summary>কাঁচা তথ্য (JSON)</summary><pre id="payments-json"></pre></details>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+}
+function password() { return sessionStorage.getItem("goponadda_admin_password") || ""; }
+
+async function api(path, options) {
+  const opts = options || {};
+  let res;
+  try {
+    res = await fetch(path, {
+      method: opts.method || "GET",
+      headers: { "Content-Type": "application/json", "x-admin-password": password() },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) { throw new Error("ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।"); }
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (!res.ok) {
+    const err = new Error(data.error || data.message || ("সমস্যা হয়েছে (" + res.status + ")"));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+const LABELS = {
+  total_users:"মোট ব্যবহারকারী", users:"ব্যবহারকারী", new_users_today:"আজ নতুন", users_today:"আজ নতুন",
+  onboarded_users:"প্রোফাইল সম্পূর্ণ", premium_users:"প্রিমিয়াম ব্যবহারকারী", active_premium:"চালু প্রিমিয়াম",
+  banned_users:"ব্যান করা", total_chats:"মোট চ্যাট", chats:"চ্যাট", active_chats:"চলমান চ্যাট",
+  chats_today:"আজকের চ্যাট", messages:"মেসেজ", total_messages:"মোট মেসেজ", messages_today:"আজকের মেসেজ",
+  waiting:"অপেক্ষায় আছে", queue:"অপেক্ষায় আছে", reports:"রিপোর্ট", open_reports:"খোলা রিপোর্ট",
+  total_reports:"মোট রিপোর্ট", payments:"পেমেন্ট", total_payments:"মোট পেমেন্ট",
+  stars_earned:"মোট স্টার আয়", total_stars:"মোট স্টার", revenue_stars:"স্টার আয়",
+  referrals:"রেফারেল", invited:"আমন্ত্রিত", boosts:"বুস্ট", active_boosts:"চালু বুস্ট",
+  male:"ছেলে", female:"মেয়ে", other:"অন্য"
+};
+function label(key) { return LABELS[key] || String(key).replace(/_/g, " "); }
+function isPlainObject(v) { return v && typeof v === "object" && !Array.isArray(v); }
+function fmtVal(v) {
+  if (v === null || v === undefined || v === "") return "নেই";
+  if (typeof v === "boolean") return v ? "হ্যাঁ" : "না";
+  if (Array.isArray(v)) return v.join(", ") || "নেই";
+  if (typeof v === "object") return JSON.stringify(v);
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toLocaleString("bn-BD", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" });
+  }
+  return s;
+}
+function pickList(data, keys) {
+  if (Array.isArray(data)) return data;
+  if (isPlainObject(data)) {
+    for (const k of keys) if (Array.isArray(data[k])) return data[k];
+    for (const k of Object.keys(data)) if (Array.isArray(data[k])) return data[k];
+  }
+  return [];
+}
+
+function renderStats(data) {
+  $("#stats-json").textContent = JSON.stringify(data, null, 2);
+  const grid = $("#stats-grid");
+  grid.innerHTML = "";
+  const source = isPlainObject(data) && isPlainObject(data.stats) ? data.stats : data;
+  const entries = [];
+  (function walk(obj, prefix) {
+    if (!isPlainObject(obj)) return;
+    Object.keys(obj).forEach((k) => {
+      const v = obj[k];
+      if (typeof v === "number" || typeof v === "boolean") entries.push([prefix ? prefix + " · " + label(k) : label(k), v]);
+      else if (isPlainObject(v)) walk(v, label(k));
+    });
+  })(source, "");
+  if (!entries.length) {
+    grid.innerHTML = '<div class="empty">কোনো পরিসংখ্যান পাওয়া যায়নি। নিচের কাঁচা তথ্য দেখুন।</div>';
+    return;
+  }
+  entries.slice(0, 18).forEach(([name, value]) => {
+    const d = document.createElement("div");
+    d.className = "stat";
+    d.innerHTML = "<b>" + esc(typeof value === "boolean" ? (value ? "হ্যাঁ" : "না") : value.toLocaleString("bn-BD")) + "</b><span>" + esc(name) + "</span>";
+    grid.appendChild(d);
+  });
+}
+
+function renderTable(containerId, rows, preferredCols, actionHtml) {
+  const box = $(containerId);
+  if (!rows.length) { box.innerHTML = '<div class="empty">এখানে এখন কিছু নেই।</div>'; return; }
+  let cols = preferredCols.filter((c) => rows.some((r) => isPlainObject(r) && c in r));
+  if (!cols.length) {
+    const seen = [];
+    rows.slice(0, 30).forEach((r) => { if (isPlainObject(r)) Object.keys(r).forEach((k) => { if (!seen.includes(k)) seen.push(k); }); });
+    cols = seen.slice(0, 8);
+  }
+  let html = "<table><thead><tr>" + cols.map((c) => "<th>" + esc(label(c)) + "</th>").join("");
+  if (actionHtml) html += "<th>কাজ</th>";
+  html += "</tr></thead><tbody>";
+  rows.forEach((r, idx) => {
+    html += "<tr>";
+    cols.forEach((c) => {
+      let v = isPlainObject(r) ? r[c] : r;
+      if (c === "is_premium" && v) html += '<td><span class="badge gold">প্রিমিয়াম</span></td>';
+      else if ((c === "banned" || c === "is_banned") && v) html += '<td><span class="badge red">ব্যান</span></td>';
+      else if (c === "status" && v) html += '<td><span class="badge">' + esc(fmtVal(v)) + "</span></td>";
+      else html += "<td>" + esc(fmtVal(v)) + "</td>";
+    });
+    if (actionHtml) html += "<td>" + actionHtml(r, idx) + "</td>";
+    html += "</tr>";
+  });
+  html += "</tbody></table>";
+  box.innerHTML = html;
+}
+
+function userIdOf(r) { return r && (r.id != null ? r.id : (r.user_id != null ? r.user_id : r.telegram_id)); }
+function isBanned(r) { return !!(r && (r.banned || r.is_banned)); }
+
+function renderUsers(data) {
+  $("#users-json").textContent = JSON.stringify(data, null, 2);
+  const rows = pickList(data, ["users", "items", "data"]);
+  renderTable("#users-table", rows,
+    ["id","nickname","gender","looking_for","language","interests","is_premium","premium_until","boost_until","referral_code","banned","is_banned","created_at"],
+    (r) => {
+      const id = userIdOf(r);
+      if (id == null) return "";
+      return isBanned(r)
+        ? '<button class="btn btn-sm" data-ban="' + esc(id) + '" data-banned="0" type="button">আনব্যান</button>'
+        : '<button class="btn btn-sm btn-danger" data-ban="' + esc(id) + '" data-banned="1" type="button">ব্যান</button>';
+    });
+  bindBanButtons($("#users-table"));
+}
+function renderReports(data) {
+  $("#reports-json").textContent = JSON.stringify(data, null, 2);
+  const rows = pickList(data, ["reports", "items", "data"]);
+  renderTable("#reports-table", rows,
+    ["id","chat_id","reporter_id","reported_id","reported_user_id","user_id","reason","status","created_at"],
+    (r) => {
+      const id = r && (r.reported_id != null ? r.reported_id : (r.reported_user_id != null ? r.reported_user_id : r.user_id));
+      if (id == null) return "";
+      return '<button class="btn btn-sm btn-danger" data-ban="' + esc(id) + '" data-banned="1" type="button">ব্যান করুন</button>';
+    });
+  bindBanButtons($("#reports-table"));
+}
+function renderPayments(data) {
+  $("#payments-json").textContent = JSON.stringify(data, null, 2);
+  const rows = pickList(data, ["payments", "items", "data"]);
+  renderTable("#payments-table", rows,
+    ["id","user_id","plan","stars","amount","status","created_at"],
+    (r) => {
+      const id = r && r.id;
+      const refunded = r && String(r.status || "").toLowerCase().includes("refund");
+      if (id == null || refunded) return refunded ? '<span class="badge red">রিফান্ড হয়েছে</span>' : "";
+      return '<button class="btn btn-sm btn-ghost" data-refund="' + esc(id) + '" type="button">রিফান্ড</button>';
+    });
+  $$("[data-refund]", $("#payments-table")).forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("এই পেমেন্ট রিফান্ড করবেন?")) return;
+    b.disabled = true;
+    try {
+      await api("/api/admin/payments/refund", { method: "POST", body: { payment_id: b.getAttribute("data-refund") } });
+      toast("রিফান্ড পাঠানো হয়েছে ✅");
+      loadAll();
+    } catch (e) { toast(e.message); b.disabled = false; }
+  }));
+}
+function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+function bindBanButtons(root) {
+  $$("[data-ban]", root).forEach((b) => b.addEventListener("click", async () => {
+    const banned = b.getAttribute("data-banned") === "1";
+    if (!confirm(banned ? "এই ব্যবহারকারীকে ব্যান করবেন?" : "এই ব্যবহারকারীকে আনব্যান করবেন?")) return;
+    b.disabled = true;
+    try {
+      await api("/api/admin/ban", { method: "POST", body: { user_id: b.getAttribute("data-ban"), banned: banned } });
+      toast(banned ? "ব্যান করা হয়েছে ⛔" : "আনব্যান করা হয়েছে ✅");
+      loadAll();
+    } catch (e) { toast(e.message); b.disabled = false; }
+  }));
+}
+
+function normalizeJobs(data) {
+  let raw = pickList(data, ["jobs", "automation", "items", "data"]);
+  if (!raw.length && isPlainObject(data)) {
+    const src = isPlainObject(data.jobs) ? data.jobs : (isPlainObject(data.automation) ? data.automation : data);
+    raw = Object.keys(src)
+      .filter((k) => isPlainObject(src[k]) || typeof src[k] === "boolean")
+      .map((k) => isPlainObject(src[k]) ? Object.assign({ job: k }, src[k]) : { job: k, enabled: src[k] });
+  }
+  return raw.map((j) => {
+    if (typeof j === "string") return { job: j, enabled: true };
+    return {
+      job: j.job || j.name || j.id || j.key || "job",
+      enabled: j.enabled !== false && j.active !== false,
+      description: j.description || j.schedule || j.cron || "",
+      last_run: j.last_run || j.lastRun || j.last_run_at || "",
+      raw: j
+    };
+  });
+}
+function renderAutomation(data) {
+  $("#automation-json").textContent = JSON.stringify(data, null, 2);
+  const jobs = normalizeJobs(data);
+  const box = $("#jobs-list");
+  box.innerHTML = "";
+  if (!jobs.length) { box.innerHTML = '<div class="empty">কোনো অটোমেশন কাজ পাওয়া যায়নি। নিচের কাঁচা তথ্য দেখুন।</div>'; return; }
+  jobs.forEach((j) => {
+    const d = document.createElement("div");
+    d.className = "job";
+    const meta = [j.description, j.last_run ? "শেষ চলেছে: " + fmtVal(j.last_run) : ""].filter(Boolean).join(" · ");
+    d.innerHTML =
+      '<div class="grow"><b>' + esc(j.job) + "</b>" + (meta ? "<small>" + esc(meta) + "</small>" : "") + "</div>" +
+      '<span class="badge ' + (j.enabled ? "green" : "red") + '">' + (j.enabled ? "চালু" : "বন্ধ") + "</span>" +
+      '<label class="switch"><input type="checkbox" ' + (j.enabled ? "checked" : "") + '><span class="track"></span></label>' +
+      '<button class="btn btn-sm" type="button">এখনই চালান</button>';
+    const toggle = d.querySelector("input[type=checkbox]");
+    const runBtn = d.querySelector("button");
+    toggle.addEventListener("change", async () => {
+      toggle.disabled = true;
+      try {
+        await api("/api/admin/automation/toggle", { method: "POST", body: { job: j.job, enabled: toggle.checked } });
+        toast(toggle.checked ? "চালু করা হয়েছে ✅" : "বন্ধ করা হয়েছে");
+        loadAutomation();
+      } catch (e) { toast(e.message); toggle.checked = !toggle.checked; toggle.disabled = false; }
+    });
+    runBtn.addEventListener("click", async () => {
+      runBtn.disabled = true;
+      runBtn.textContent = "চলছে…";
+      try {
+        const result = await api("/api/admin/automation/run", { method: "POST", body: { job: j.job } });
+        toast("কাজ শেষ হয়েছে ✅");
+        $("#automation-json").textContent = JSON.stringify(result, null, 2);
+      } catch (e) { toast(e.message); }
+      finally { runBtn.disabled = false; runBtn.textContent = "এখনই চালান"; }
+    });
+    box.appendChild(d);
+  });
+}
+
+async function loadAutomation() {
+  try { renderAutomation(await api("/api/admin/automation")); }
+  catch (e) { $("#jobs-list").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
+async function loadAll() {
+  $("#updated-at").textContent = "লোড হচ্ছে…";
+  const jobs = [
+    api("/api/admin/stats").then(renderStats).catch((e) => { $("#stats-grid").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }),
+    loadAutomation(),
+    api("/api/admin/users").then(renderUsers).catch((e) => { $("#users-table").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }),
+    api("/api/admin/reports").then(renderReports).catch((e) => { $("#reports-table").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }),
+    api("/api/admin/payments").then(renderPayments).catch((e) => { $("#payments-table").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; })
+  ];
+  await Promise.all(jobs);
+  $("#updated-at").textContent = "শেষ হালনাগাদ: " + new Date().toLocaleTimeString("bn-BD", { hour:"numeric", minute:"2-digit", second:"2-digit" });
+}
+
+async function tryLogin(pw) {
+  sessionStorage.setItem("goponadda_admin_password", pw);
+  await api("/api/admin/stats");
+  $("#login").classList.add("hidden");
+  $("#panel").classList.remove("hidden");
+  loadAll();
+}
+$("#login-btn").addEventListener("click", async () => {
+  const pw = $("#password-input").value.trim();
+  if (!pw) { toast("পাসওয়ার্ড দিন"); return; }
+  const btn = $("#login-btn");
+  btn.disabled = true;
+  try { await tryLogin(pw); }
+  catch (e) {
+    sessionStorage.removeItem("goponadda_admin_password");
+    toast(e.status === 401 || e.status === 403 ? "পাসওয়ার্ড ঠিক নয়। আবার চেষ্টা করুন।" : e.message);
+  } finally { btn.disabled = false; }
+});
+$("#password-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#login-btn").click(); });
+$("#refresh-btn").addEventListener("click", loadAll);
+$("#logout-btn").addEventListener("click", () => {
+  sessionStorage.removeItem("goponadda_admin_password");
+  location.reload();
+});
+async function setupCall(path, btn) {
+  btn.disabled = true;
+  const out = $("#setup-result");
+  out.classList.remove("hidden");
+  out.textContent = "চলছে…";
+  try {
+    const data = await api(path, { method: "POST", body: {} });
+    out.textContent = JSON.stringify(data, null, 2);
+    toast("হয়ে গেছে ✅");
+  } catch (e) {
+    out.textContent = e.message;
+    toast(e.message);
+  } finally { btn.disabled = false; }
+}
+$("#setup-bot-btn").addEventListener("click", (e) => setupCall("/api/admin/setup-bot", e.currentTarget));
+$("#setup-photo-btn").addEventListener("click", (e) => setupCall("/api/admin/setup-bot-photo", e.currentTarget));
+
+if (password()) {
+  tryLogin(password()).catch(() => {
+    sessionStorage.removeItem("goponadda_admin_password");
+    $("#login").classList.remove("hidden");
+    $("#panel").classList.add("hidden");
+  });
+}
+</script>
+</body>
+</html>

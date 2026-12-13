@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>গোপন আড্ডা | GoponAdda</title>
+<meta name="description" content="গোপন আড্ডা। নাম গোপন রেখে নতুন মানুষের সঙ্গে টেক্সট আড্ডা। ১৮+">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg1:#160a2e; --bg2:#2b1055; --bg3:#7597de;
+  --magenta:#e93fd8; --pink:#ff5e9c; --violet:#7c3aed; --indigo:#4338ca;
+  --gold:#ffc857; --text:#fff7ff; --muted:rgba(255,240,255,.72);
+  --glass:rgba(255,255,255,.10); --glass2:rgba(255,255,255,.16);
+  --border:rgba(255,255,255,.22); --danger:#ff5470; --ok:#2ee6a8;
+  --radius:22px; --shadow:0 18px 50px rgba(10,0,40,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--text); min-height:100dvh; overflow-x:hidden;
+  background:
+    radial-gradient(700px 500px at 85% -5%, rgba(233,63,216,.55), transparent 60%),
+    radial-gradient(650px 550px at -10% 30%, rgba(124,58,237,.65), transparent 60%),
+    radial-gradient(500px 400px at 50% 110%, rgba(255,94,156,.45), transparent 60%),
+    linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,#4c1d95 75%,#86198f 100%);
+  background-attachment:fixed;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit}
+a{color:#ffd6f5}
+
+/* floating hearts and sparkles */
+#floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floater{position:absolute;bottom:-40px;opacity:0;animation:rise linear infinite;will-change:transform,opacity}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0deg) scale(.7);opacity:0}
+  10%{opacity:.75}
+  85%{opacity:.5}
+  100%{transform:translateY(-110dvh) rotate(40deg) scale(1.15);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .floater{animation:none;display:none}
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:fadeUp .35s ease both}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.glass{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.brand img{width:40px;height:40px;border-radius:13px;object-fit:cover;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(233,63,216,.5)}
+.brand small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.pill-btn{background:var(--glass);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;backdrop-filter:blur(10px)}
+.pill-btn:active{transform:scale(.96)}
+.premium-pill{background:linear-gradient(90deg,#f59e0b,#ec4899);border:none;box-shadow:0 6px 20px rgba(236,72,153,.45)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:16px 18px;border-radius:18px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--violet),var(--magenta),var(--pink));box-shadow:0 12px 32px rgba(233,63,216,.45);transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:var(--glass);border:1px solid var(--border);box-shadow:none;color:var(--text)}
+.btn-danger{background:linear-gradient(90deg,#e11d48,#f43f5e);box-shadow:0 10px 26px rgba(244,63,94,.4)}
+.btn-sm{padding:11px 14px;font-size:14px;border-radius:14px;width:auto}
+
+/* splash */
+#screen-splash{align-items:center;justify-content:center;text-align:center;gap:8px}
+.splash-logo{width:168px;height:168px;border-radius:44px;object-fit:cover;border:3px solid rgba(255,255,255,.4);box-shadow:0 24px 60px rgba(233,63,216,.55);animation:pulseGlow 2.4s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.splash-title{font-size:42px;font-weight:900;margin:14px 0 2px;background:linear-gradient(90deg,#fff,#ffd6f5,#ffc857);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-sub{color:var(--muted);font-size:16px;margin:0 12px}
+.loader{display:flex;gap:7px;margin-top:26px}
+.loader span{width:11px;height:11px;border-radius:50%;background:var(--pink);animation:bounce 1s ease-in-out infinite}
+.loader span:nth-child(2){background:var(--magenta);animation-delay:.15s}
+.loader span:nth-child(3){background:var(--gold);animation-delay:.3s}
+@keyframes bounce{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-11px);opacity:1}}
+
+/* age gate + onboarding */
+.center-card{margin:auto 0;padding:28px 22px;text-align:center}
+.big-emoji{font-size:56px;line-height:1.1}
+h1.title{font-size:29px;margin:10px 0 8px;line-height:1.25}
+p.lead{color:var(--muted);font-size:15.5px;line-height:1.65;margin:0 0 18px}
+.age-badge{display:inline-block;background:linear-gradient(90deg,#e11d48,#f97316);font-weight:900;font-size:15px;padding:6px 16px;border-radius:999px;box-shadow:0 8px 22px rgba(225,29,72,.45)}
+.rules{text-align:left;margin:16px 0;display:grid;gap:10px}
+.rules li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;color:#ffeafd}
+.rules{padding:0}
+.checkline{display:flex;gap:11px;align-items:flex-start;text-align:left;background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:16px;padding:14px;margin:16px 0;font-size:14.5px;line-height:1.55;cursor:pointer}
+.checkline input{width:22px;height:22px;accent-color:var(--magenta);flex:none;margin-top:1px}
+.progress{display:flex;gap:6px;margin:6px 0 20px}
+.progress span{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.progress span.done{background:linear-gradient(90deg,var(--magenta),var(--gold))}
+.step-q{font-size:26px;font-weight:900;margin:4px 0 6px;line-height:1.3}
+.step-hint{color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.6}
+.field{width:100%;padding:16px;border-radius:16px;border:1.5px solid var(--border);background:rgba(0,0,0,.28);color:#fff;font-size:17px;outline:none}
+.field:focus{border-color:var(--magenta);box-shadow:0 0 0 4px rgba(233,63,216,.25)}
+.field::placeholder{color:rgba(255,240,255,.45)}
+select.field option{color:#1e1033}
+.nick-row{display:flex;gap:10px}
+.nick-row .field{flex:1;min-width:0}
+.dice-btn{flex:none;width:58px;border-radius:16px;font-size:24px;background:var(--glass2);border:1px solid var(--border);color:#fff}
+.dice-btn:active{transform:rotate(20deg) scale(.94)}
+.option-grid{display:grid;gap:12px}
+.option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:17px;border-radius:18px;background:var(--glass);border:1.5px solid var(--border);color:var(--text);font-size:17px;font-weight:700;backdrop-filter:blur(12px);transition:transform .12s,border-color .12s,background .12s}
+.option .o-emoji{font-size:28px}
+.option small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+.option.selected{border-color:var(--magenta);background:rgba(233,63,216,.22);box-shadow:0 0 0 3px rgba(233,63,216,.25)}
+.option:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:11px 17px;border-radius:999px;background:var(--glass);border:1.5px solid var(--border);color:var(--text);font-size:15px;font-weight:700}
+.chip.selected{background:linear-gradient(90deg,var(--violet),var(--magenta));border-color:transparent;box-shadow:0 8px 22px rgba(233,63,216,.45)}
+.nav-row{display:flex;gap:12px;margin-top:26px}
+.nav-row .btn{flex:1}
+.nav-row .btn-ghost{flex:0 0 34%}
+
+/* home */
+.hero{padding:24px 20px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,87,.5),transparent 70%)}
+.hero-avatar{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,var(--violet),var(--pink));border:3px solid rgba(255,255,255,.45);box-shadow:0 14px 34px rgba(233,63,216,.5);position:relative;z-index:1}
+.hero h2{margin:4px 0 4px;font-size:24px;position:relative;z-index:1}
+.hero p{margin:0;color:var(--muted);font-size:14.5px;position:relative;z-index:1}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px;position:relative;z-index:1}
+.tag{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid var(--border);padding:5px 11px;border-radius:999px}
+.tag.gold{background:linear-gradient(90deg,#f59e0b,#ec4899);border:none}
+.start-wrap{margin:20px 0 6px}
+.start-btn{padding:21px;font-size:21px;border-radius:22px;position:relative}
+.start-btn .sub{display:block;font-size:13px;font-weight:600;opacity:.88;margin-top:3px}
+.card{padding:18px;margin-top:16px}
+.card h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.filter-grid label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:7px}
+.locked-wrap{position:relative}
+.locked-wrap .lock-veil{position:absolute;inset:0;border-radius:16px;background:rgba(22,10,46,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;z-index:2}
+.upsell{margin-top:13px;background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(236,72,153,.25));border:1px solid rgba(255,200,87,.5);border-radius:16px;padding:13px 15px;font-size:14px;line-height:1.55}
+.group-banner{display:flex;align-items:center;gap:14px;padding:17px;margin-top:16px;text-decoration:none;color:var(--text);background:linear-gradient(90deg,rgba(37,99,235,.4),rgba(124,58,237,.4))}
+.group-banner .g-emoji{font-size:34px}
+.group-banner b{display:block;font-size:16px}
+.group-banner span{color:var(--muted);font-size:13.5px}
+.group-banner .arrow{margin-left:auto;font-size:22px}
+.ref-link{display:flex;gap:9px;margin-top:13px}
+.ref-link input{flex:1;min-width:0;padding:13px;border-radius:13px;border:1px solid var(--border);background:rgba(0,0,0,.28);color:#ffd6f5;font-size:13px}
+.footer-links{text-align:center;margin-top:22px;font-size:13px;color:var(--muted)}
+.footer-links a{color:var(--muted);text-decoration:none;margin:0 8px}
+.safety-note{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.65;text-align:center;padding:0 8px}
+
+/* searching */
+#screen-searching{align-items:center;justify-content:center;text-align:center}
+.radar{position:relative;width:210px;height:210px;margin:10px auto 8px}
+.radar .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(233,63,216,.65);animation:ringPulse 2.2s ease-out infinite}
+.radar .ring:nth-child(2){animation-delay:.7s}
+.radar .ring:nth-child(3){animation-delay:1.4s}
+@keyframes ringPulse{0%{transform:scale(.35);opacity:1}100%{transform:scale(1);opacity:0}}
+.radar-core{position:absolute;inset:0;margin:auto;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:50px;background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 18px 44px rgba(233,63,216,.6);animation:pulseGlow 1.8s ease-in-out infinite}
+.orbit{position:absolute;inset:0;animation:spin 7s linear infinite}
+.orbit span{position:absolute;font-size:26px}
+.orbit span:nth-child(1){top:2px;left:50%}
+.orbit span:nth-child(2){bottom:8px;left:12%}
+.orbit span:nth-child(3){bottom:8px;right:12%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.search-dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* chat */
+#screen-chat{padding-bottom:0}
+.chat-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px}
+.chat-avatar{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--indigo),var(--magenta));border:2px solid rgba(255,255,255,.4)}
+.chat-head .who{flex:1;min-width:0}
+.chat-head .who b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .who span{font-size:12.5px;color:var(--muted)}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:5px;box-shadow:0 0 8px var(--ok)}
+.icon-btn{flex:none;width:42px;height:42px;border-radius:14px;background:var(--glass);border:1px solid var(--border);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center}
+.icon-btn:active{transform:scale(.93)}
+.chat-actions{display:flex;gap:9px;margin:12px 0}
+.chat-actions .btn{flex:1;padding:12px 6px;font-size:14.5px;border-radius:15px}
+#messages{flex:1;overflow-y:auto;padding:8px 2px 14px;display:flex;flex-direction:column;gap:9px;min-height:220px;scroll-behavior:smooth}
+.sys-msg{align-self:center;text-align:center;background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--muted);font-size:12.5px;line-height:1.55;padding:9px 14px;border-radius:999px;max-width:92%}
+.bubble{max-width:80%;padding:12px 15px;border-radius:20px;font-size:15.5px;line-height:1.55;word-break:break-word;white-space:pre-wrap;animation:fadeUp .25s ease both;box-shadow:0 8px 22px rgba(10,0,40,.3)}
+.bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--violet),var(--magenta));border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:rgba(255,255,255,.16);border:1px solid var(--border);border-bottom-left-radius:6px;backdrop-filter:blur(10px)}
+.bubble time{display:block;font-size:10.5px;opacity:.72;margin-top:5px;text-align:right}
+.typing{align-self:flex-start;display:none;gap:5px;padding:14px 17px;border-radius:20px;border-bottom-left-radius:6px;background:rgba(255,255,255,.16);border:1px solid var(--border)}
+.typing.show{display:flex}
+.typing span{width:8px;height:8px;border-radius:50%;background:#ffd6f5;animation:bounce 1s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.composer{display:flex;gap:10px;padding:12px 0 calc(6px + env(safe-area-inset-bottom));position:sticky;bottom:0}
+.composer textarea{flex:1;min-width:0;resize:none;max-height:110px;padding:15px 16px;border-radius:19px;border:1.5px solid var(--border);background:rgba(20,8,45,.72);backdrop-filter:blur(14px);color:#fff;font-size:16px;outline:none;line-height:1.4}
+.composer textarea:focus{border-color:var(--magenta)}
+.send-btn{flex:none;width:56px;border-radius:19px;font-size:23px;color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 26px rgba(233,63,216,.5)}
+.send-btn:active{transform:scale(.93)}
+.send-btn:disabled{opacity:.5}
+
+/* sheets and modal */
+.sheet-back{position:fixed;inset:0;background:rgba(10,2,30,.66);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex}
+.sheet{width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(170deg,#3b1573,#5b1160);border:1px solid var(--border);border-bottom:none;animation:sheetUp .3s ease both}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet-grip{width:52px;height:5px;border-radius:99px;background:rgba(255,255,255,.4);margin:2px auto 16px}
+.sheet h2{margin:0 0 6px;font-size:23px;text-align:center}
+.sheet .sheet-sub{text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 18px}
+.plan{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:17px;border-radius:19px;background:var(--glass);border:1.5px solid var(--border);color:var(--text);margin-bottom:12px}
+.plan .p-emoji{font-size:31px}
+.plan b{font-size:16.5px;display:block}
+.plan small{color:var(--muted);font-size:13px;line-height:1.5;display:block;margin-top:2px}
+.plan .price{margin-left:auto;text-align:right;flex:none}
+.plan .price b{color:var(--gold);font-size:18px}
+.plan.featured{border-color:var(--gold);background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(236,72,153,.22))}
+.plan:active{transform:scale(.98)}
+.perks{display:grid;gap:9px;margin:4px 0 18px;padding:0}
+.perks li{list-style:none;display:flex;gap:10px;font-size:14.5px;line-height:1.55}
+.reason-list{display:grid;gap:10px;margin-bottom:16px}
+.reason{padding:15px;border-radius:16px;background:var(--glass);border:1.5px solid var(--border);color:var(--text);font-size:15.5px;font-weight:700;text-align:left}
+.reason.selected{border-color:var(--danger);background:rgba(255,84,112,.2)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,90px);z-index:99;max-width:min(92vw,460px);background:rgba(24,8,52,.94);border:1px solid rgba(255,214,245,.45);color:#fff;padding:14px 19px;border-radius:16px;font-size:14.5px;line-height:1.5;text-align:center;box-shadow:var(--shadow);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.hidden{display:none !important}
+@media (min-width:560px){ .splash-logo{width:190px;height:190px} }
+</style>
+</head>
+<body>
+<div id="floaters" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- SPLASH -->
+  <section id="screen-splash" class="screen active">
+    <img class="splash-logo" src="/assets/logo.jpg" alt="গোপন আড্ডা লোগো">
+    <div class="splash-title">গোপন আড্ডা</div>
+    <p class="splash-sub" data-i18n="splashSub">নাম গোপন, আড্ডা জমজমাট 💜</p>
+    <div class="loader" aria-label="loading"><span></span><span></span><span></span></div>
+    <p class="splash-sub" id="splash-status" style="margin-top:16px;font-size:13.5px"></p>
+  </section>
+
+  <!-- 18+ GATE -->
+  <section id="screen-age" class="screen">
+    <div class="topbar">
+      <div class="brand"><img src="/assets/logo.jpg" alt=""><div>গোপন আড্ডা<small>GoponAdda</small></div></div>
+      <button class="pill-btn lang-toggle" type="button">EN</button>
+    </div>
+    <div class="glass center-card">
+      <span class="age-badge">18+</span>
+      <div class="big-emoji" style="margin-top:12px">🤫💬</div>
+      <h1 class="title" data-i18n="ageTitle">শুধু প্রাপ্তবয়স্কদের জন্য</h1>
+      <p class="lead" data-i18n="ageLead">গোপন আড্ডা একটি বেনামি টেক্সট চ্যাট। এখানে ঢুকতে হলে আপনার বয়স ১৮ বছর বা তার বেশি হতে হবে।</p>
+      <ul class="rules">
+        <li>🔒 <span data-i18n="rule1">আপনার আসল নাম, নম্বর বা পরিচয় কেউ দেখতে পায় না।</span></li>
+        <li>✍️ <span data-i18n="rule2">শুধু টেক্সট। ছবি, ভিডিও বা ভয়েস পাঠানো যায় না।</span></li>
+        <li>🚫 <span data-i18n="rule3">হয়রানি, গালি, প্রতারণা বা ব্যক্তিগত তথ্য চাওয়া নিষেধ। রিপোর্ট করলেই ব্যবস্থা।</span></li>
+        <li>🛡️ <span data-i18n="rule4">নিজের ফোন নম্বর, ঠিকানা, পাসওয়ার্ড বা টাকা কখনো শেয়ার করবেন না।</span></li>
+      </ul>
+      <label class="checkline">
+        <input type="checkbox" id="age-check">
+        <span data-i18n="ageCheck">আমি নিশ্চিত করছি, আমার বয়স ১৮ বছর বা তার বেশি এবং আমি শর্তাবলি ও গোপনীয়তা নীতি মেনে চলব।</span>
+      </label>
+      <button class="btn" id="age-continue" type="button" disabled data-i18n="ageContinue">আমি ১৮+, এগিয়ে যাই</button>
+      <div class="footer-links">
+        <a href="/privacy.html" target="_blank" rel="noopener" data-i18n="privacy">গোপনীয়তা নীতি</a>·
+        <a href="/terms.html" target="_blank" rel="noopener" data-i18n="terms">শর্তাবলি</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section id="screen-onboard" class="screen">
+    <div class="topbar">
+      <div class="brand"><img src="/assets/logo.jpg" alt=""><div>গোপন আড্ডা<small data-i18n="onboardSmall">নিজের পরিচয় সাজান</small></div></div>
+      <button class="pill-btn lang-toggle" type="button">EN</button>
+    </div>
+    <div class="progress" id="onboard-progress"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div class="onboard-step" data-step="0">
+      <div class="big-emoji">🎭</div>
+      <h2 class="step-q" data-i18n="qNickname">আপনার ছদ্মনাম কী হবে?</h2>
+      <p class="step-hint" data-i18n="qNicknameHint">এই নামটাই আড্ডার সঙ্গী দেখবে। আসল নাম দেবেন না। পছন্দ না হলে পাশের বোতামে নতুন নাম বানান।</p>
+      <div class="nick-row">
+        <input class="field" id="nickname-input" maxlength="24" autocomplete="off" data-i18n-ph="nicknamePh" placeholder="যেমন: রাতের তারা">
+        <button class="dice-btn" id="nickname-random" type="button" aria-label="random nickname">🎲</button>
+      </div>
+    </div>
+
+    <div class="onboard-step hidden" data-step="1">
+      <div class="big-emoji">🙋</div>
+      <h2 class="step-q" data-i18n="qGender">আপনি কে?</h2>
+      <p class="step-hint" data-i18n="qGenderHint">সঙ্গী শুধু এই তথ্যটুকুই দেখতে পাবে।</p>
+      <div class="option-grid" id="gender-options">
+        <button class="option" type="button" data-value="male"><span class="o-emoji">👨</span><span data-i18n="male">ছেলে</span></button>
+        <button class="option" type="button" data-value="female"><span class="o-emoji">👩</span><span data-i18n="female">মেয়ে</span></button>
+        <button class="option" type="button" data-value="other"><span class="o-emoji">🌈</span><span data-i18n="other">অন্য</span></button>
+      </div>
+    </div>
+
+    <div class="onboard-step hidden" data-step="2">
+      <div class="big-emoji">💘</div>
+      <h2 class="step-q" data-i18n="qLooking">কার সঙ্গে আড্ডা দিতে চান?</h2>
+      <p class="step-hint" data-i18n="qLookingHint">আমরা সেই অনুযায়ী সঙ্গী খুঁজব।</p>
+      <div class="option-grid" id="looking-options">
+        <button class="option" type="button" data-value="female"><span class="o-emoji">👩</span><span data-i18n="lookingFemale">মেয়ের সঙ্গে</span></button>
+        <button class="option" type="button" data-value="male"><span class="o-emoji">👨</span><span data-i18n="lookingMale">ছেলের সঙ্গে</span></button>
+        <button class="option" type="button" data-value="any"><span class="o-emoji">✨</span><span data-i18n="lookingAny">যে কেউ হলেই চলবে</span></button>
+      </div>
+    </div>
+
+    <div class="onboard-step hidden" data-step="3">
+      <div class="big-emoji">🗣️</div>
+      <h2 class="step-q" data-i18n="qLanguage">কোন ভাষায় আড্ডা?</h2>
+      <p class="step-hint" data-i18n="qLanguageHint">অ্যাপের ভাষা আর সঙ্গী খোঁজার ভাষা এটাই হবে।</p>
+      <div class="option-grid" id="language-options">
+        <button class="option" type="button" data-value="bn"><span class="o-emoji">🇧🇩</span><span>বাংলা<small>Bangla</small></span></button>
+        <button class="option" type="button" data-value="en"><span class="o-emoji">🌍</span><span>English<small>ইংরেজি</small></span></button>
+      </div>
+    </div>
+
+    <div class="onboard-step hidden" data-step="4">
+      <div class="big-emoji">🎯</div>
+      <h2 class="step-q" data-i18n="qInterests">কী নিয়ে আড্ডা জমে?</h2>
+      <p class="step-hint" data-i18n="qInterestsHint">১ থেকে ৫টি বেছে নিন। মিল থাকলে আড্ডা জমে বেশি।</p>
+      <div class="chips" id="interest-chips"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="onboard-back" type="button" data-i18n="back">পিছনে</button>
+      <button class="btn" id="onboard-next" type="button" data-i18n="next">পরের ধাপ</button>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen">
+    <div class="topbar">
+      <div class="brand"><img src="/assets/logo.jpg" alt=""><div>গোপন আড্ডা<small>GoponAdda</small></div></div>
+      <div style="display:flex;gap:8px">
+        <button class="pill-btn premium-pill" id="open-premium-top" type="button">👑 <span data-i18n="premium">প্রিমিয়াম</span></button>
+        <button class="pill-btn lang-toggle" type="button">EN</button>
+      </div>
+    </div>
+
+    <div class="glass hero">
+      <div class="hero-avatar" id="hero-avatar">🎭</div>
+      <h2 id="hero-name">…</h2>
+      <p id="hero-sub"></p>
+      <div class="tag-row" id="hero-tags"></div>
+    </div>
+
+    <div class="start-wrap">
+      <button class="btn start-btn" id="start-chat" type="button">
+        <span>💬 <span data-i18n="startChat">আড্ডা শুরু করুন</span><span class="sub" data-i18n="startChatSub">বেনামি সঙ্গী এখনই খুঁজে দিচ্ছি</span></span>
+      </button>
+    </div>
+
+    <div class="glass card" id="filter-card">
+      <h3>🎛️ <span data-i18n="filtersTitle">সঙ্গী বাছাইয়ের ফিল্টার</span> <span id="filter-lock-badge">🔒</span></h3>
+      <p data-i18n="filtersText">লিঙ্গ আর আগ্রহ মিলিয়ে সঙ্গী পেতে প্রিমিয়াম লাগবে। ফ্রিতে যে কেউ আসতে পারে, সেটাও মজা।</p>
+      <div class="filter-grid">
+        <div class="locked-wrap">
+          <label for="filter-gender" data-i18n="filterGender">সঙ্গীর লিঙ্গ</label>
+          <select class="field" id="filter-gender">
+            <option value="" data-i18n="anyone">যে কেউ</option>
+            <option value="female" data-i18n="female">মেয়ে</option>
+            <option value="male" data-i18n="male">ছেলে</option>
+          </select>
+          <div class="lock-veil" data-lock="1">🔒</div>
+        </div>
+        <div class="locked-wrap">
+          <label for="filter-interest" data-i18n="filterInterest">আগ্রহ</label>
+          <select class="field" id="filter-interest"><option value="" data-i18n="anyInterest">যেকোনো</option></select>
+          <div class="lock-veil" data-lock="1">🔒</div>
+        </div>
+      </div>
+      <div class="upsell" id="filter-upsell">
+        👑 <span data-i18n="upsellText">প্রিমিয়ামে ফিল্টার, দ্রুত ম্যাচ আর প্রোফাইল বুস্ট। মাত্র ৭৫ স্টার থেকে শুরু।</span>
+        <button class="btn btn-sm" id="open-premium-filter" type="button" style="margin-top:11px;width:100%" data-i18n="seePremium">প্রিমিয়াম দেখুন</button>
+      </div>
+    </div>
+
+    <a class="glass group-banner hidden" id="group-banner" href="#" target="_blank" rel="noopener">
+      <span class="g-emoji">👥</span>
+      <span><b data-i18n="groupTitle">আমাদের টেলিগ্রাম গ্রুপে আসুন</b><span data-i18n="groupText">সবার সঙ্গে খোলা আড্ডা, খবর আর মজা</span></span>
+      <span class="arrow">›</span>
+    </a>
+
+    <div class="glass card">
+      <h3>🎁 <span data-i18n="referralTitle">বন্ধুকে ডাকুন, দুজনেই প্রিমিয়াম</span></h3>
+      <p data-i18n="referralText">আপনার লিংকে বন্ধু যোগ দিলে আপনি আর আপনার বন্ধু, দুজনেই ৩ দিনের প্রিমিয়াম ফ্রি পাবেন।</p>
+      <p id="referral-count" style="margin-top:9px;font-weight:700;color:#ffd6f5"></p>
+      <div class="ref-link">
+        <input id="referral-link" readonly value="">
+        <button class="btn btn-sm" id="referral-copy" type="button" data-i18n="copy">কপি</button>
+      </div>
+      <button class="btn btn-ghost" id="referral-share" type="button" style="margin-top:11px">📤 <span data-i18n="shareInvite">বন্ধুদের পাঠান</span></button>
+    </div>
+
+    <p class="safety-note">🛡️ <span data-i18n="safetyNote">শুধু টেক্সট আড্ডা। ব্যক্তিগত তথ্য, নম্বর বা টাকা শেয়ার করবেন না। খারাপ আচরণ দেখলে রিপোর্ট আর ব্লক করুন। এটি শুধু বিনোদনের জন্য, ১৮+।</span></p>
+    <div class="footer-links">
+      <a href="/privacy.html" target="_blank" rel="noopener" data-i18n="privacy">গোপনীয়তা নীতি</a>·
+      <a href="/terms.html" target="_blank" rel="noopener" data-i18n="terms">শর্তাবলি</a>
+    </div>
+  </section>
+
+  <!-- SEARCHING -->
+  <section id="screen-searching" class="screen">
+    <div class="radar" aria-hidden="true">
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="orbit"><span>💜</span><span>✨</span><span>💗</span></div>
+      <div class="radar-core">🔍</div>
+    </div>
+    <h2 style="font-size:26px;margin:14px 0 6px"><span data-i18n="searching">সঙ্গী খুঁজছি</span><span class="search-dots"></span></h2>
+    <p style="color:var(--muted);line-height:1.65;margin:0 18px" data-i18n="searchingText">আপনার মতোই কেউ একজন এখন আড্ডার অপেক্ষায়। একটু ধৈর্য ধরুন, মিললেই চ্যাট খুলে যাবে।</p>
+    <p id="search-timer" style="font-weight:800;color:#ffd6f5;margin:16px 0 4px">0s</p>
+    <div style="width:min(320px,86vw);margin-top:18px">
+      <button class="btn btn-ghost" id="search-cancel" type="button" data-i18n="cancelSearch">খোঁজা বন্ধ করুন</button>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="screen-chat" class="screen">
+    <div class="glass chat-head">
+      <div class="chat-avatar" id="partner-avatar">🎭</div>
+      <div class="who">
+        <b id="partner-name">…</b>
+        <span><span class="online-dot"></span><span id="partner-meta"></span></span>
+      </div>
+      <button class="icon-btn" id="chat-menu-btn" type="button" aria-label="menu">⋯</button>
+    </div>
+    <div class="chat-actions">
+      <button class="btn btn-ghost" id="chat-next" type="button">⏭️ <span data-i18n="nextPartner">পরের সঙ্গী</span></button>
+      <button class="btn btn-danger" id="chat-end" type="button">👋 <span data-i18n="endChat">শেষ করুন</span></button>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+    <div class="typing" id="typing-indicator"><span></span><span></span><span></span></div>
+    <div class="composer">
+      <textarea id="composer-input" rows="1" maxlength="1000" data-i18n-ph="composerPh" placeholder="মেসেজ লিখুন…"></textarea>
+      <button class="send-btn" id="composer-send" type="button" aria-label="send">➤</button>
+    </div>
+  </section>
+</main>
+
+<!-- PREMIUM SHEET -->
+<div class="sheet-back" id="premium-sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div style="text-align:center;font-size:44px">👑</div>
+    <h2 data-i18n="premiumTitle">গোপন আড্ডা প্রিমিয়াম</h2>
+    <p class="sheet-sub" data-i18n="premiumSub">টেলিগ্রাম স্টার দিয়ে কিনুন। কোনো কার্ড লাগবে না।</p>
+    <ul class="perks">
+      <li>🎛️ <span data-i18n="perk1">লিঙ্গ আর আগ্রহের ফিল্টার দিয়ে পছন্দের সঙ্গী</span></li>
+      <li>⚡ <span data-i18n="perk2">খোঁজার লাইনে সবার আগে, দ্রুত ম্যাচ</span></li>
+      <li>🚀 <span data-i18n="perk3">বুস্টে আপনার প্রোফাইল বেশি মানুষের কাছে পৌঁছায়</span></li>
+    </ul>
+    <div id="plans-list"></div>
+    <p class="sheet-sub" id="stars-note"></p>
+    <button class="btn btn-ghost" data-close-sheet type="button" data-i18n="close">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- CHAT MENU SHEET -->
+<div class="sheet-back" id="chat-menu-sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <h2 data-i18n="chatMenuTitle">এই আড্ডা নিয়ে</h2>
+    <p class="sheet-sub" data-i18n="chatMenuSub">খারাপ কিছু হলে জানান। রিপোর্ট গোপন থাকে, সঙ্গী জানতে পারে না।</p>
+    <button class="btn btn-ghost" id="menu-report" type="button" style="margin-bottom:11px">🚩 <span data-i18n="report">রিপোর্ট করুন</span></button>
+    <button class="btn btn-ghost" id="menu-block" type="button" style="margin-bottom:11px">⛔ <span data-i18n="block">ব্লক করুন</span></button>
+    <button class="btn btn-ghost" data-close-sheet type="button" data-i18n="close">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- REPORT SHEET -->
+<div class="sheet-back" id="report-sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <h2 data-i18n="reportTitle">কেন রিপোর্ট করছেন?</h2>
+    <p class="sheet-sub" data-i18n="reportSub">কারণ বেছে নিন। আমাদের দল দেখে ব্যবস্থা নেবে, প্রয়োজনে অ্যাকাউন্ট ব্যান হবে।</p>
+    <div class="reason-list" id="reason-list"></div>
+    <button class="btn btn-danger" id="report-submit" type="button" data-i18n="reportSubmit">রিপোর্ট পাঠান</button>
+    <button class="btn btn-ghost" data-close-sheet type="button" style="margin-top:11px" data-i18n="close">বন্ধ করুন</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+  if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {} }
+}
+function haptic() { if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {} } }
+
+/* ---------- i18n ---------- */
+const I18N = {
+  bn: {
+    splashSub:"নাম গোপন, আড্ডা জমজমাট 💜", connecting:"সংযোগ হচ্ছে…",
+    ageTitle:"শুধু প্রাপ্তবয়স্কদের জন্য",
+    ageLead:"গোপন আড্ডা একটি বেনামি টেক্সট চ্যাট। এখানে ঢুকতে হলে আপনার বয়স ১৮ বছর বা তার বেশি হতে হবে।",
+    rule1:"আপনার আসল নাম, নম্বর বা পরিচয় কেউ দেখতে পায় না।",
+    rule2:"শুধু টেক্সট। ছবি, ভিডিও বা ভয়েস পাঠানো যায় না।",
+    rule3:"হয়রানি, গালি, প্রতারণা বা ব্যক্তিগত তথ্য চাওয়া নিষেধ। রিপোর্ট করলেই ব্যবস্থা।",
+    rule4:"নিজের ফোন নম্বর, ঠিকানা, পাসওয়ার্ড বা টাকা কখনো শেয়ার করবেন না।",
+    ageCheck:"আমি নিশ্চিত করছি, আমার বয়স ১৮ বছর বা তার বেশি এবং আমি শর্তাবলি ও গোপনীয়তা নীতি মেনে চলব।",
+    ageContinue:"আমি ১৮+, এগিয়ে যাই", privacy:"গোপনীয়তা নীতি", terms:"শর্তাবলি",
+    onboardSmall:"নিজের পরিচয় সাজান",
+    qNickname:"আপনার ছদ্মনাম কী হবে?",
+    qNicknameHint:"এই নামটাই আড্ডার সঙ্গী দেখবে। আসল নাম দেবেন না। পছন্দ না হলে পাশের বোতামে নতুন নাম বানান।",
+    nicknamePh:"যেমন: রাতের তারা",
+    qGender:"আপনি কে?", qGenderHint:"সঙ্গী শুধু এই তথ্যটুকুই দেখতে পাবে।",
+    male:"ছেলে", female:"মেয়ে", other:"অন্য",
+    qLooking:"কার সঙ্গে আড্ডা দিতে চান?", qLookingHint:"আমরা সেই অনুযায়ী সঙ্গী খুঁজব।",
+    lookingFemale:"মেয়ের সঙ্গে", lookingMale:"ছেলের সঙ্গে", lookingAny:"যে কেউ হলেই চলবে",
+    qLanguage:"কোন ভাষায় আড্ডা?", qLanguageHint:"অ্যাপের ভাষা আর সঙ্গী খোঁজার ভাষা এটাই হবে।",
+    qInterests:"কী নিয়ে আড্ডা জমে?", qInterestsHint:"১ থেকে ৫টি বেছে নিন। মিল থাকলে আড্ডা জমে বেশি।",
+    back:"পিছনে", next:"পরের ধাপ", finish:"আড্ডায় ঢুকুন 🎉",
+    needNickname:"একটা ছদ্মনাম দিন, অথবা 🎲 চাপুন",
+    needChoice:"একটি বেছে নিন", needInterests:"কমপক্ষে ১টি আগ্রহ বেছে নিন", maxInterests:"সর্বোচ্চ ৫টি আগ্রহ বেছে নেওয়া যায়",
+    premium:"প্রিমিয়াম", startChat:"আড্ডা শুরু করুন", startChatSub:"বেনামি সঙ্গী এখনই খুঁজে দিচ্ছি",
+    filtersTitle:"সঙ্গী বাছাইয়ের ফিল্টার",
+    filtersText:"লিঙ্গ আর আগ্রহ মিলিয়ে সঙ্গী পেতে প্রিমিয়াম লাগবে। ফ্রিতে যে কেউ আসতে পারে, সেটাও মজা।",
+    filterGender:"সঙ্গীর লিঙ্গ", filterInterest:"আগ্রহ", anyone:"যে কেউ", anyInterest:"যেকোনো",
+    upsellText:"প্রিমিয়ামে ফিল্টার, দ্রুত ম্যাচ আর প্রোফাইল বুস্ট। মাত্র ৭৫ স্টার থেকে শুরু।",
+    seePremium:"প্রিমিয়াম দেখুন",
+    groupTitle:"আমাদের টেলিগ্রাম গ্রুপে আসুন", groupText:"সবার সঙ্গে খোলা আড্ডা, খবর আর মজা",
+    referralTitle:"বন্ধুকে ডাকুন, দুজনেই প্রিমিয়াম",
+    referralText:"আপনার লিংকে বন্ধু যোগ দিলে আপনি আর আপনার বন্ধু, দুজনেই ৩ দিনের প্রিমিয়াম ফ্রি পাবেন।",
+    referralCount:(n) => "এ পর্যন্ত " + n + " জন বন্ধু আপনার লিংকে এসেছেন 🎉",
+    copy:"কপি", copied:"লিংক কপি হয়েছে ✅", shareInvite:"বন্ধুদের পাঠান",
+    shareText:"গোপন আড্ডায় আয়, নাম গোপন রেখে আড্ডা দে! আমার লিংকে এলে দুজনেই ৩ দিন প্রিমিয়াম ফ্রি 💜",
+    safetyNote:"শুধু টেক্সট আড্ডা। ব্যক্তিগত তথ্য, নম্বর বা টাকা শেয়ার করবেন না। খারাপ আচরণ দেখলে রিপোর্ট আর ব্লক করুন। এটি শুধু বিনোদনের জন্য, ১৮+।",
+    searching:"সঙ্গী খুঁজছি",
+    searchingText:"আপনার মতোই কেউ একজন এখন আড্ডার অপেক্ষায়। একটু ধৈর্য ধরুন, মিললেই চ্যাট খুলে যাবে।",
+    cancelSearch:"খোঁজা বন্ধ করুন",
+    nextPartner:"পরের সঙ্গী", endChat:"শেষ করুন", composerPh:"মেসেজ লিখুন…",
+    premiumTitle:"গোপন আড্ডা প্রিমিয়াম", premiumSub:"টেলিগ্রাম স্টার দিয়ে কিনুন। কোনো কার্ড লাগবে না।",
+    perk1:"লিঙ্গ আর আগ্রহের ফিল্টার দিয়ে পছন্দের সঙ্গী",
+    perk2:"খোঁজার লাইনে সবার আগে, দ্রুত ম্যাচ",
+    perk3:"বুস্টে আপনার প্রোফাইল বেশি মানুষের কাছে পৌঁছায়",
+    close:"বন্ধ করুন",
+    chatMenuTitle:"এই আড্ডা নিয়ে",
+    chatMenuSub:"খারাপ কিছু হলে জানান। রিপোর্ট গোপন থাকে, সঙ্গী জানতে পারে না।",
+    report:"রিপোর্ট করুন", block:"ব্লক করুন",
+    reportTitle:"কেন রিপোর্ট করছেন?",
+    reportSub:"কারণ বেছে নিন। আমাদের দল দেখে ব্যবস্থা নেবে, প্রয়োজনে অ্যাকাউন্ট ব্যান হবে।",
+    reportSubmit:"রিপোর্ট পাঠান",
+    reasons:["হয়রানি বা গালি","অশ্লীল কথা","প্রতারণা বা টাকা চাওয়া","ব্যক্তিগত তথ্য চাওয়া","স্প্যাম বা বিজ্ঞাপন","অপ্রাপ্তবয়স্ক মনে হচ্ছে","অন্য কারণ"],
+    hello:(n) => "সঙ্গী পাওয়া গেছে! " + n + " এর সঙ্গে আড্ডা শুরু করুন। ভদ্রভাবে কথা বলুন, ব্যক্তিগত তথ্য শেয়ার করবেন না।",
+    partnerEnded:"সঙ্গী আড্ডা শেষ করেছেন। নতুন সঙ্গী খুঁজতে পরের সঙ্গী চাপুন।",
+    youEnded:"আড্ডা শেষ। আবার আসবেন 💜",
+    blocked:"ব্লক করা হয়েছে। এই সঙ্গী আর আসবে না।",
+    reported:"রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ, আমরা দেখছি।",
+    premiumActive:(d) => "👑 প্রিমিয়াম চালু" + (d ? " · " + d + " পর্যন্ত" : ""),
+    boostActive:"🚀 বুস্ট চালু",
+    freeUser:"ফ্রি ব্যবহারকারী",
+    lookingForLabel:(g) => "খুঁজছেন: " + g,
+    starsOff:"স্টার পেমেন্ট এখন বন্ধ আছে। একটু পরে আবার চেষ্টা করুন।",
+    payDone:"পেমেন্ট সফল! প্রিমিয়াম চালু হচ্ছে 👑",
+    payCancelled:"পেমেন্ট বাতিল হয়েছে।",
+    payFailed:"পেমেন্ট হয়নি। আবার চেষ্টা করুন।",
+    genericError:"কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+    networkError:"ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।",
+    filtered:"এই মেসেজটি পাঠানো যাবে না। নিয়ম মেনে লিখুন।",
+    planWeekly:"সাপ্তাহিক প্রিমিয়াম", planMonthly:"মাসিক প্রিমিয়াম", planBoost:"প্রোফাইল বুস্ট",
+    planWeeklySub:"৭ দিন সব ফিল্টার আর দ্রুত ম্যাচ", planMonthlySub:"৩০ দিন, সবচেয়ে সাশ্রয়ী",
+    planBoostSub:"৭ দিন সবার আগে, বেশি ম্যাচ",
+    stars:"স্টার", bestValue:"সেরা অফার",
+    retry:"আবার চেষ্টা করুন"
+  },
+  en: {
+    splashSub:"Names hidden, adda unlimited 💜", connecting:"Connecting…",
+    ageTitle:"Adults only",
+    ageLead:"GoponAdda is an anonymous text chat. You must be 18 or older to enter.",
+    rule1:"Nobody sees your real name, number or identity.",
+    rule2:"Text only. No photos, videos or voice messages.",
+    rule3:"Harassment, abuse, scams or asking for personal info is banned. Reports get action.",
+    rule4:"Never share your phone number, address, password or money.",
+    ageCheck:"I confirm I am 18 or older and I will follow the Terms and Privacy Policy.",
+    ageContinue:"I am 18+, continue", privacy:"Privacy Policy", terms:"Terms",
+    onboardSmall:"Set up your persona",
+    qNickname:"What is your nickname?",
+    qNicknameHint:"This is the name your partner sees. Do not use your real name. Tap the dice for a new one.",
+    nicknamePh:"e.g. Night Star",
+    qGender:"Who are you?", qGenderHint:"Your partner only sees this little bit.",
+    male:"Male", female:"Female", other:"Other",
+    qLooking:"Who do you want to chat with?", qLookingHint:"We will look for a partner accordingly.",
+    lookingFemale:"With a girl", lookingMale:"With a boy", lookingAny:"Anyone is fine",
+    qLanguage:"Which language?", qLanguageHint:"This sets the app language and matching language.",
+    qInterests:"What do you love talking about?", qInterestsHint:"Pick 1 to 5. Shared interests make better chats.",
+    back:"Back", next:"Next", finish:"Enter the adda 🎉",
+    needNickname:"Type a nickname, or tap 🎲",
+    needChoice:"Please pick one", needInterests:"Pick at least 1 interest", maxInterests:"You can pick up to 5 interests",
+    premium:"Premium", startChat:"Start chatting", startChatSub:"Finding you an anonymous partner now",
+    filtersTitle:"Partner filters",
+    filtersText:"Gender and interest filters need Premium. Free matching brings anyone, which is fun too.",
+    filterGender:"Partner gender", filterInterest:"Interest", anyone:"Anyone", anyInterest:"Any",
+    upsellText:"Premium gives filters, faster matches and profile boost. Starts at just 75 Stars.",
+    seePremium:"See Premium",
+    groupTitle:"Join our Telegram group", groupText:"Open adda, news and fun with everyone",
+    referralTitle:"Invite friends, both get Premium",
+    referralText:"When a friend joins with your link, you both get 3 days of Premium free.",
+    referralCount:(n) => n + " friend(s) joined with your link so far 🎉",
+    copy:"Copy", copied:"Link copied ✅", shareInvite:"Send to friends",
+    shareText:"Join GoponAdda for anonymous chats! Use my link and we both get 3 days Premium free 💜",
+    safetyNote:"Text chat only. Never share personal info, numbers or money. Report and block bad behaviour. Entertainment only, 18+.",
+    searching:"Finding a partner",
+    searchingText:"Someone like you is waiting for an adda right now. Hold on, the chat opens as soon as you match.",
+    cancelSearch:"Cancel search",
+    nextPartner:"Next partner", endChat:"End chat", composerPh:"Type a message…",
+    premiumTitle:"GoponAdda Premium", premiumSub:"Pay with Telegram Stars. No card needed.",
+    perk1:"Gender and interest filters for your kind of partner",
+    perk2:"Front of the queue, faster matches",
+    perk3:"Boost puts your profile in front of more people",
+    close:"Close",
+    chatMenuTitle:"About this chat",
+    chatMenuSub:"Tell us if something is wrong. Reports are private, your partner never knows.",
+    report:"Report", block:"Block",
+    reportTitle:"Why are you reporting?",
+    reportSub:"Pick a reason. Our team will review and ban if needed.",
+    reportSubmit:"Send report",
+    reasons:["Harassment or abuse","Sexual content","Scam or asking for money","Asking for personal info","Spam or ads","Seems underage","Other"],
+    hello:(n) => "Partner found! Start your adda with " + n + ". Be kind, and never share personal info.",
+    partnerEnded:"Your partner ended the chat. Tap Next partner to find someone new.",
+    youEnded:"Chat ended. Come back soon 💜",
+    blocked:"Blocked. This partner will not appear again.",
+    reported:"Report sent. Thank you, we are looking into it.",
+    premiumActive:(d) => "👑 Premium active" + (d ? " · until " + d : ""),
+    boostActive:"🚀 Boost active",
+    freeUser:"Free user",
+    lookingForLabel:(g) => "Looking for: " + g,
+    starsOff:"Stars payments are off right now. Please try again later.",
+    payDone:"Payment successful! Premium is activating 👑",
+    payCancelled:"Payment cancelled.",
+    payFailed:"Payment failed. Please try again.",
+    genericError:"Something went wrong. Please try again.",
+    networkError:"No internet connection. Please try again.",
+    filtered:"That message cannot be sent. Please follow the rules.",
+    planWeekly:"Weekly Premium", planMonthly:"Monthly Premium", planBoost:"Profile Boost",
+    planWeeklySub:"7 days of all filters and fast matches", planMonthlySub:"30 days, best value",
+    planBoostSub:"7 days at the front, more matches",
+    stars:"Stars", bestValue:"Best value",
+    retry:"Try again"
+  }
+};
+let lang = localStorage.getItem("goponadda_lang") || "bn";
+if (lang !== "bn" && lang !== "en") lang = "bn";
+const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.bn[key] || key;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach((el) => { const v = t(el.getAttribute("data-i18n")); if (typeof v === "string") el.textContent = v; });
+  $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  $$(".lang-toggle").forEach((b) => { b.textContent = lang === "bn" ? "EN" : "বাংলা"; });
+  renderReasons();
+  if (state.user) renderHome();
+  if (state.config) renderPlans();
+}
+function setLang(next) {
+  lang = next;
+  localStorage.setItem("goponadda_lang", lang);
+  applyLang();
+}
+$$(".lang-toggle").forEach((b) => b.addEventListener("click", () => { haptic(); setLang(lang === "bn" ? "en" : "bn"); }));
+
+/* ---------- state and api ---------- */
+const state = {
+  token: localStorage.getItem("goponadda_token") || "",
+  user: null, config: null, referral: null,
+  chatId: null, partner: null, lastMsgId: 0, chatEnded: false,
+  searchTimer: null, searchPoll: null, chatPoll: null, searchStartedAt: 0,
+  reportReason: "", typingSentAt: 0
+};
+const DEFAULT_INTERESTS = ["গান","সিনেমা","ক্রিকেট","ফুটবল","প্রেম","বন্ধুত্ব","ভ্রমণ","খাবার","বই","গেম","প্রযুক্তি","কবিতা","রান্না","ফ্যাশন","পড়াশোনা","কাজ"];
+const DEFAULT_PLANS = [
+  { id:"weekly", stars:75, days:7 },
+  { id:"monthly", stars:250, days:30 },
+  { id:"boost", stars:50, days:7 }
+];
+
+async function api(path, options) {
+  const opts = options || {};
+  const headers = { "Content-Type": "application/json" };
+  if (state.token) headers["Authorization"] = "Bearer " + state.token;
+  let res;
+  try {
+    res = await fetch(path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) {
+    throw new Error(t("networkError"));
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (!res.ok) {
+    const err = new Error(data.error || data.message || t("genericError"));
+    err.status = res.status; err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function showScreen(name) {
+  $$(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+  window.scrollTo(0, 0);
+}
+function openSheet(id) { $("#" + id).classList.add("open"); }
+function closeSheets() { $$(".sheet-back").forEach((s) => s.classList.remove("open")); }
+$$("[data-close-sheet]").forEach((b) => b.addEventListener("click", closeSheets));
+$$(".sheet-back").forEach((back) => back.addEventListener("click", (e) => { if (e.target === back) closeSheets(); }));
+
+/* ---------- floating hearts ---------- */
+(function floaters() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = $("#floaters");
+  const glyphs = ["💜","💗","✨","💖","⭐","🩷","✦"];
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement("span");
+    s.className = "floater";
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (Math.random() * 96) + "vw";
+    s.style.fontSize = (13 + Math.random() * 22) + "px";
+    s.style.animationDuration = (11 + Math.random() * 14) + "s";
+    s.style.animationDelay = (-Math.random() * 18) + "s";
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- auth ---------- */
+function referralFromStart() {
+  try {
+    const p = new URLSearchParams(location.search);
+    const fromUrl = p.get("ref") || p.get("referral") || p.get("startapp") || "";
+    if (fromUrl) return fromUrl;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) return tg.initDataUnsafe.start_param;
+  } catch (e) {}
+  return "";
+}
+function devId() {
+  let id = localStorage.getItem("goponadda_dev_id");
+  if (!id) {
+    id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    localStorage.setItem("goponadda_dev_id", id);
+  }
+  return id;
+}
+async function authenticate() {
+  const initData = (tg && tg.initData) ? tg.initData : "";
+  const body = { initData: initData, referral: referralFromStart() };
+  if (!initData) body.dev_id = devId();
+  const data = await api("/api/auth", { method: "POST", body: body });
+  if (data.token) {
+    state.token = data.token;
+    localStorage.setItem("goponadda_token", data.token);
+  }
+  state.user = data.user || null;
+  return state.user;
+}
+async function loadConfig() {
+  try {
+    state.config = await api("/api/config");
+  } catch (e) {
+    state.config = { group_invite_url:"", bot_username:"", stars_enabled:false, plans:DEFAULT_PLANS, interests:DEFAULT_INTERESTS };
+  }
+  renderInterestChips();
+  renderInterestFilter();
+  renderPlans();
+  renderGroupBanner();
+}
+async function loadReferral() {
+  try {
+    state.referral = await api("/api/referral");
+  } catch (e) { state.referral = null; }
+  renderReferral();
+}
+
+/* ---------- onboarding ---------- */
+const onboard = { step: 0, nickname: "", gender: "", looking_for: "", language: lang, interests: [] };
+const NICK_A = ["রাতের","চাঁদের","মেঘের","হাওয়ার","নদীর","তারার","বৃষ্টির","সকালের","গোধূলির","ঝিলের","পাহাড়ি","সাগরের"];
+const NICK_B = ["তারা","পাখি","ফুল","মন","হাসি","গল্প","সুর","আলো","ছায়া","ডানা","কবিতা","বন্ধু"];
+const NICK_EN_A = ["Night","Moon","Cloud","River","Star","Rain","Morning","Golden","Silent","Happy","Dreamy","Wild"];
+const NICK_EN_B = ["Star","Bird","Flower","Heart","Smile","Story","Song","Light","Shadow","Poet","Friend","Soul"];
+function randomNickname() {
+  const a = lang === "bn" ? NICK_A : NICK_EN_A;
+  const b = lang === "bn" ? NICK_B : NICK_EN_B;
+  const sep = lang === "bn" ? " " : " ";
+  return a[Math.floor(Math.random() * a.length)] + sep + b[Math.floor(Math.random() * b.length)] + " " + Math.floor(10 + Math.random() * 89);
+}
+function interestsList() {
+  const list = state.config && Array.isArray(state.config.interests) && state.config.interests.length ? state.config.interests : DEFAULT_INTERESTS;
+  return list;
+}
+function renderInterestChips() {
+  const box = $("#interest-chips");
+  box.innerHTML = "";
+  interestsList().forEach((name) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (onboard.interests.includes(name) ? " selected" : "");
+    b.textContent = name;
+    b.addEventListener("click", () => {
+      haptic();
+      const i = onboard.interests.indexOf(name);
+      if (i >= 0) onboard.interests.splice(i, 1);
+      else {
+        if (onboard.interests.length >= 5) { toast(t("maxInterests")); return; }
+        onboard.interests.push(name);
+      }
+      renderInterestChips();
+    });
+    box.appendChild(b);
+  });
+}
+function markSelected(containerId, value) {
+  $$("#" + containerId + " .option").forEach((o) => o.classList.toggle("selected", o.getAttribute("data-value") === value));
+}
+function bindOptions(containerId, apply) {
+  $$("#" + containerId + " .option").forEach((o) => {
+    o.addEventListener("click", () => { haptic(); apply(o.getAttribute("data-value")); markSelected(containerId, o.getAttribute("data-value")); });
+  });
+}
+bindOptions("gender-options", (v) => { onboard.gender = v; });
+bindOptions("looking-options", (v) => { onboard.looking_for = v; });
+bindOptions("language-options", (v) => { onboard.language = v; setLang(v); });
+$("#nickname-random").addEventListener("click", () => {
+  haptic();
+  const name = randomNickname();
+  $("#nickname-input").value = name;
+  onboard.nickname = name;
+});
+function showOnboardStep(step) {
+  onboard.step = step;
+  $$(".onboard-step").forEach((el) => el.classList.toggle("hidden", Number(el.getAttribute("data-step")) !== step));
+  $$("#onboard-progress span").forEach((s, i) => s.classList.toggle("done", i <= step));
+  $("#onboard-back").style.visibility = step === 0 ? "hidden" : "visible";
+  $("#onboard-next").textContent = step === 4 ? t("finish") : t("next");
+}
+$("#onboard-back").addEventListener("click", () => { if (onboard.step > 0) showOnboardStep(onboard.step - 1); });
+$("#onboard-next").addEventListener("click", async () => {
+  haptic();
+  const step = onboard.step;
+  if (step === 0) {
+    onboard.nickname = $("#nickname-input").value.trim();
+    if (!onboard.nickname) { toast(t("needNickname")); return; }
+  }
+  if (step === 1 && !onboard.gender) { toast(t("needChoice")); return; }
+  if (step === 2 && !onboard.looking_for) { toast(t("needChoice")); return; }
+  if (step === 3 && !onboard.language) { toast(t("needChoice")); return; }
+  if (step === 4) {
+    if (!onboard.interests.length) { toast(t("needInterests")); return; }
+    const btn = $("#onboard-next");
+    btn.disabled = true;
+    try {
+      const data = await api("/api/onboard", { method: "POST", body: {
+        age_confirmed: true,
+        nickname: onboard.nickname,
+        gender: onboard.gender,
+        looking_for: onboard.looking_for,
+        language: onboard.language,
+        interests: onboard.interests
+      }});
+      state.user = data.user || state.user;
+      setLang(onboard.language);
+      await enterHome();
+    } catch (e) {
+      toast(e.message || t("genericError"));
+    } finally { btn.disabled = false; }
+    return;
+  }
+  showOnboardStep(step + 1);
+});
+
+/* ---------- age gate ---------- */
+$("#age-check").addEventListener("change", (e) => { $("#age-continue").disabled = !e.target.checked; });
+$("#age-continue").addEventListener("click", () => {
+  haptic();
+  localStorage.setItem("goponadda_age_ok", "1");
+  if (state.user && state.user.onboarded) { enterHome(); }
+  else { startOnboarding(); }
+});
+function startOnboarding() {
+  if (state.user) {
+    onboard.nickname = state.user.nickname || "";
+    onboard.gender = state.user.gender || "";
+    onboard.looking_for = state.user.looking_for || "";
+    onboard.language = state.user.language || lang;
+    onboard.interests = Array.isArray(state.user.interests) ? state.user.interests.slice(0, 5) : [];
+  }
+  if (!onboard.nickname) onboard.nickname = randomNickname();
+  $("#nickname-input").value = onboard.nickname;
+  markSelected("gender-options", onboard.gender);
+  markSelected("looking-options", onboard.looking_for);
+  markSelected("language-options", onboard.language);
+  renderInterestChips();
+  showOnboardStep(0);
+  showScreen("onboard");
+}
+
+/* ---------- home ---------- */
+function genderLabel(g) {
+  if (g === "male") return "👨 " + t("male");
+  if (g === "female") return "👩 " + t("female");
+  if (g === "any") return "✨ " + t("anyone");
+  return "🌈 " + t("other");
+}
+function genderEmoji(g) { return g === "female" ? "👩" : g === "male" ? "👨" : "🎭"; }
+function fmtDate(v) {
+  if (!v) return "";
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day:"numeric", month:"short", year:"numeric" });
+}
+function isPremium() { return !!(state.user && state.user.is_premium); }
+function renderHome() {
+  const u = state.user || {};
+  $("#hero-avatar").textContent = genderEmoji(u.gender);
+  $("#hero-name").textContent = u.nickname || "🎭";
+  $("#hero-sub").textContent = genderLabel(u.gender) + " · " + t("lookingForLabel")(genderLabel(u.looking_for));
+  const tags = [];
+  if (isPremium()) tags.push('<span class="tag gold">' + esc(t("premiumActive")(fmtDate(u.premium_until))) + "</span>");
+  else tags.push('<span class="tag">' + esc(t("freeUser")) + "</span>");
+  if (u.boost_until && new Date(u.boost_until).getTime() > Date.now()) tags.push('<span class="tag gold">' + esc(t("boostActive")) + "</span>");
+  (Array.isArray(u.interests) ? u.interests : []).forEach((i) => tags.push('<span class="tag">' + esc(i) + "</span>"));
+  $("#hero-tags").innerHTML = tags.join("");
+  const premium = isPremium();
+  $$(".lock-veil").forEach((v) => v.classList.toggle("hidden", premium));
+  $("#filter-lock-badge").textContent = premium ? "👑" : "🔒";
+  $("#filter-upsell").classList.toggle("hidden", premium);
+  $("#filter-gender").disabled = !premium;
+  $("#filter-interest").disabled = !premium;
+  renderReferral();
+}
+function renderInterestFilter() {
+  const sel = $("#filter-interest");
+  const current = sel.value;
+  sel.innerHTML = '<option value="">' + esc(t("anyInterest")) + "</option>";
+  interestsList().forEach((name) => {
+    const o = document.createElement("option");
+    o.value = name; o.textContent = name;
+    sel.appendChild(o);
+  });
+  sel.value = current;
+}
+function renderGroupBanner() {
+  const url = state.config && state.config.group_invite_url;
+  const banner = $("#group-banner");
+  if (url) { banner.href = url; banner.classList.remove("hidden"); }
+  else banner.classList.add("hidden");
+}
+function renderReferral() {
+  const r = state.referral;
+  const input = $("#referral-link");
+  if (r && r.link) input.value = r.link;
+  else if (state.user && state.user.referral_code && state.config && state.config.bot_username) {
+    input.value = "https://t.me/" + state.config.bot_username + "?start=" + state.user.referral_code;
+  }
+  const count = r && typeof r.invited_count === "number" ? r.invited_count : 0;
+  $("#referral-count").textContent = t("referralCount")(count);
+}
+async function enterHome() {
+  showScreen("home");
+  renderHome();
+  renderGroupBanner();
+  loadReferral();
+}
+$("#referral-copy").addEventListener("click", async () => {
+  const link = $("#referral-link").value;
+  if (!link) return;
+  try { await navigator.clipboard.writeText(link); toast(t("copied")); }
+  catch (e) { $("#referral-link").select(); document.execCommand("copy"); toast(t("copied")); }
+});
+$("#referral-share").addEventListener("click", () => {
+  const link = $("#referral-link").value;
+  const text = t("shareText");
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text));
+  } else if (navigator.share) {
+    navigator.share({ title: "গোপন আড্ডা", text: text, url: link }).catch(() => {});
+  } else {
+    $("#referral-copy").click();
+  }
+});
+$$(".lock-veil").forEach((v) => v.addEventListener("click", () => openSheet("premium-sheet")));
+$("#open-premium-top").addEventListener("click", () => { haptic(); openSheet("premium-sheet"); });
+$("#open-premium-filter").addEventListener("click", () => { haptic(); openSheet("premium-sheet"); });
+
+/* ---------- premium ---------- */
+function renderPlans() {
+  const plans = state.config && Array.isArray(state.config.plans) && state.config.plans.length ? state.config.plans : DEFAULT_PLANS;
+  const meta = {
+    weekly: { emoji:"🌙", name:t("planWeekly"), sub:t("planWeeklySub") },
+    monthly: { emoji:"👑", name:t("planMonthly"), sub:t("planMonthlySub") + " · " + t("bestValue") },
+    boost: { emoji:"🚀", name:t("planBoost"), sub:t("planBoostSub") }
+  };
+  const box = $("#plans-list");
+  box.innerHTML = "";
+  plans.forEach((plan) => {
+    const m = meta[plan.id] || { emoji:"⭐", name:String(plan.id), sub:"" };
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "plan" + (plan.id === "monthly" ? " featured" : "");
+    b.innerHTML = '<span class="p-emoji">' + m.emoji + '</span><span><b>' + esc(m.name) + '</b><small>' + esc(m.sub) + '</small></span>' +
+      '<span class="price"><b>⭐ ' + esc(plan.stars) + '</b><small>' + esc(t("stars")) + "</small></span>";
+    b.addEventListener("click", () => buyPlan(plan.id));
+    box.appendChild(b);
+  });
+  const starsOn = !state.config || state.config.stars_enabled !== false;
+  $("#stars-note").textContent = starsOn ? "" : t("starsOff");
+}
+async function buyPlan(planId) {
+  haptic();
+  if (state.config && state.config.stars_enabled === false) { toast(t("starsOff")); return; }
+  try {
+    const data = await api("/api/premium/invoice", { method: "POST", body: { plan: planId } });
+    const link = data.invoice_link;
+    if (!link) throw new Error(t("genericError"));
+    if (tg && tg.openInvoice) {
+      tg.openInvoice(link, async (status) => {
+        if (status === "paid") {
+          toast(t("payDone"));
+          closeSheets();
+          try { await authenticate(); renderHome(); } catch (e) {}
+        } else if (status === "cancelled") toast(t("payCancelled"));
+        else if (status === "failed") toast(t("payFailed"));
+      });
+    } else {
+      window.open(link, "_blank");
+    }
+  } catch (e) {
+    toast(e.message || t("genericError"));
+  }
+}
+
+/* ---------- matching ---------- */
+function stopSearchTimers() {
+  if (state.searchTimer) clearInterval(state.searchTimer);
+  if (state.searchPoll) clearInterval(state.searchPoll);
+  state.searchTimer = null; state.searchPoll = null;
+}
+function stopChatPoll() {
+  if (state.chatPoll) clearInterval(state.chatPoll);
+  state.chatPoll = null;
+}
+function beginSearching() {
+  showScreen("searching");
+  state.searchStartedAt = Date.now();
+  $("#search-timer").textContent = "0s";
+  stopSearchTimers();
+  state.searchTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - state.searchStartedAt) / 1000);
+    $("#search-timer").textContent = s + "s";
+  }, 500);
+  state.searchPoll = setInterval(async () => {
+    try {
+      const data = await api("/api/match/status");
+      handleMatchResult(data);
+    } catch (e) { /* keep waiting quietly */ }
+  }, 2000);
+}
+function handleMatchResult(data) {
+  if (!data) return;
+  if (data.status === "matched" && data.chat_id) {
+    stopSearchTimers();
+    openChat(data.chat_id, data.partner);
+  } else if (data.status === "waiting") {
+    if (!$("#screen-searching").classList.contains("active")) beginSearching();
+  }
+}
+$("#start-chat").addEventListener("click", async () => {
+  haptic();
+  const btn = $("#start-chat");
+  btn.disabled = true;
+  try {
+    const body = {};
+    if (isPremium()) {
+      const g = $("#filter-gender").value;
+      const i = $("#filter-interest").value;
+      if (g) body.gender_filter = g;
+      if (i) body.interest_filter = i;
+    }
+    beginSearching();
+    const data = await api("/api/match/find", { method: "POST", body: body });
+    handleMatchResult(data);
+  } catch (e) {
+    stopSearchTimers();
+    showScreen("home");
+    toast(e.message || t("genericError"));
+  } finally { btn.disabled = false; }
+});
+$("#search-cancel").addEventListener("click", async () => {
+  haptic();
+  stopSearchTimers();
+  try { await api("/api/match/cancel", { method: "POST", body: {} }); } catch (e) {}
+  enterHome();
+});
+
+/* ---------- chat ---------- */
+function renderPartner(partner) {
+  if (!partner) return;
+  state.partner = partner;
+  $("#partner-avatar").textContent = genderEmoji(partner.gender);
+  $("#partner-name").textContent = partner.nickname || "🎭";
+  const bits = [genderLabel(partner.gender)];
+  if (Array.isArray(partner.interests) && partner.interests.length) bits.push(partner.interests.slice(0, 3).join(", "));
+  $("#partner-meta").textContent = bits.join(" · ");
+}
+function addSysMsg(text) {
+  const d = document.createElement("div");
+  d.className = "sys-msg";
+  d.textContent = text;
+  $("#messages").appendChild(d);
+  scrollMessages();
+}
+function addBubble(msg) {
+  const d = document.createElement("div");
+  d.className = "bubble " + (msg.mine ? "me" : "them");
+  const time = msg.created_at ? new Date(msg.created_at) : null;
+  const timeText = time && !isNaN(time.getTime())
+    ? time.toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-GB", { hour:"numeric", minute:"2-digit" }) : "";
+  d.innerHTML = esc(msg.text) + (timeText ? "<time>" + esc(timeText) + "</time>" : "");
+  $("#messages").appendChild(d);
+  scrollMessages();
+}
+function scrollMessages() {
+  const box = $("#messages");
+  box.scrollTop = box.scrollHeight;
+}
+function openChat(chatId, partner) {
+  state.chatId = chatId;
+  state.lastMsgId = 0;
+  state.chatEnded = false;
+  $("#messages").innerHTML = "";
+  $("#typing-indicator").classList.remove("show");
+  $("#composer-input").value = "";
+  $("#composer-input").disabled = false;
+  $("#composer-send").disabled = false;
+  renderPartner(partner);
+  showScreen("chat");
+  addSysMsg(t("hello")((partner && partner.nickname) || ""));
+  pollMessages();
+  stopChatPoll();
+  state.chatPoll = setInterval(pollMessages, 1500);
+}
+async function pollMessages() {
+  if (!state.chatId) return;
+  try {
+    const data = await api("/api/chat/" + encodeURIComponent(state.chatId) + "/messages?after=" + encodeURIComponent(state.lastMsgId));
+    if (data.partner) renderPartner(data.partner);
+    (Array.isArray(data.messages) ? data.messages : []).forEach((msg) => {
+      if (msg.id && Number(msg.id) > state.lastMsgId) state.lastMsgId = Number(msg.id);
+      addBubble(msg);
+    });
+    $("#typing-indicator").classList.toggle("show", !!data.partner_typing && !data.ended);
+    if (data.ended && !state.chatEnded) {
+      state.chatEnded = true;
+      $("#typing-indicator").classList.remove("show");
+      addSysMsg(t("partnerEnded"));
+      $("#composer-input").disabled = true;
+      $("#composer-send").disabled = true;
+    }
+  } catch (e) { /* transient poll errors stay quiet */ }
+}
+async function sendMessage() {
+  const input = $("#composer-input");
+  const text = input.value.trim();
+  if (!text || !state.chatId || state.chatEnded) return;
+  const btn = $("#composer-send");
+  btn.disabled = true;
+  try {
+    const data = await api("/api/chat/" + encodeURIComponent(state.chatId) + "/messages", { method: "POST", body: { text: text } });
+    if (data.error) { toast(data.error); return; }
+    input.value = "";
+    input.style.height = "auto";
+    if (data.message) {
+      if (data.message.id && Number(data.message.id) > state.lastMsgId) state.lastMsgId = Number(data.message.id);
+      addBubble(Object.assign({ mine: true }, data.message));
+    } else {
+      pollMessages();
+    }
+    haptic();
+  } catch (e) {
+    toast(e.message || t("filtered"));
+  } finally { btn.disabled = false; input.focus(); }
+}
+$("#composer-send").addEventListener("click", sendMessage);
+$("#composer-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+$("#composer-input").addEventListener("input", (e) => {
+  const el = e.target;
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+  const now = Date.now();
+  if (state.chatId && !state.chatEnded && now - state.typingSentAt > 2500) {
+    state.typingSentAt = now;
+    api("/api/chat/" + encodeURIComponent(state.chatId) + "/typing", { method: "POST", body: {} }).catch(() => {});
+  }
+});
+$("#chat-end").addEventListener("click", async () => {
+  haptic();
+  const id = state.chatId;
+  stopChatPoll();
+  state.chatId = null;
+  try { if (id) await api("/api/chat/" + encodeURIComponent(id) + "/end", { method: "POST", body: {} }); } catch (e) {}
+  toast(t("youEnded"));
+  enterHome();
+});
+$("#chat-next").addEventListener("click", async () => {
+  haptic();
+  const id = state.chatId;
+  if (!id) { enterHome(); return; }
+  stopChatPoll();
+  beginSearching();
+  try {
+    const data = await api("/api/chat/" + encodeURIComponent(id) + "/next", { method: "POST", body: {} });
+    if (data.status === "matched" && data.chat_id) handleMatchResult(data);
+    else if (data.status === "waiting") { /* searching screen already up, polling continues */ }
+    else handleMatchResult(data);
+  } catch (e) {
+    stopSearchTimers();
+    toast(e.message || t("genericError"));
+    enterHome();
+  }
+});
+$("#chat-menu-btn").addEventListener("click", () => openSheet("chat-menu-sheet"));
+$("#menu-report").addEventListener("click", () => { closeSheets(); openSheet("report-sheet"); });
+$("#menu-block").addEventListener("click", async () => {
+  const id = state.chatId;
+  closeSheets();
+  stopChatPoll();
+  state.chatId = null;
+  try { if (id) await api("/api/block", { method: "POST", body: { chat_id: id } }); } catch (e) { toast(e.message || t("genericError")); }
+  toast(t("blocked"));
+  enterHome();
+});
+function renderReasons() {
+  const box = $("#reason-list");
+  if (!box) return;
+  box.innerHTML = "";
+  t("reasons").forEach((reason) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "reason" + (state.reportReason === reason ? " selected" : "");
+    b.textContent = reason;
+    b.addEventListener("click", () => { state.reportReason = reason; renderReasons(); });
+    box.appendChild(b);
+  });
+}
+$("#report-submit").addEventListener("click", async () => {
+  if (!state.reportReason) { toast(t("needChoice")); return; }
+  const id = state.chatId;
+  try {
+    await api("/api/report", { method: "POST", body: { chat_id: id, reason: state.reportReason } });
+    closeSheets();
+    toast(t("reported"));
+    state.reportReason = "";
+    renderReasons();
+  } catch (e) {
+    toast(e.message || t("genericError"));
+  }
+});
+
+/* ---------- boot ---------- */
+(async function boot() {
+  applyLang();
+  $("#splash-status").textContent = t("connecting");
+  const started = Date.now();
+  try {
+    await authenticate();
+    if (state.user && state.user.language && (state.user.language === "bn" || state.user.language === "en")) {
+      lang = state.user.language;
+      localStorage.setItem("goponadda_lang", lang);
+      onboard.language = lang;
+      applyLang();
+    }
+    await loadConfig();
+  } catch (e) {
+    $("#splash-status").textContent = e.message || t("genericError");
+    const retry = document.createElement("button");
+    retry.className = "btn";
+    retry.style.cssText = "width:min(320px,86vw);margin-top:18px";
+    retry.textContent = t("retry");
+    retry.addEventListener("click", () => location.reload());
+    $("#screen-splash").appendChild(retry);
+    return;
+  }
+  const wait = Math.max(0, 900 - (Date.now() - started));
+  setTimeout(() => {
+    if (localStorage.getItem("goponadda_age_ok") === "1" && state.user && state.user.onboarded) enterHome();
+    else if (localStorage.getItem("goponadda_age_ok") === "1") startOnboarding();
+    else showScreen("age");
+  }, wait);
+})();
+</script>
+</body>
+</html>
